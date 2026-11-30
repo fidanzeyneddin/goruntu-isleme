@@ -1,0 +1,133 @@
+================================================================================
+GOREV 6: OZNITELIK CIKARIM YONTEMLERININ AVANTAJ VE DEZAVANTAJLARI
+(FAST, BRIEF, ORB, HOG, SIFT, LBP, Color Histogram)
+================================================================================
+
+1. FAST (Features from Accelerated Segment Test)
+--------------------------------------------------------------------------------
+Turu: Anahtar Nokta (Kose) Dedektoru
+
+Avantajlari:
+  - Gercek zamanli uygulamalar icin olaganustu hizlidir.
+  - Hesaplama karmasikligi ve islemci tuketimi cok dusuktur.
+  - Video isleme ve mobil uygulamalarda yuksek FPS saglar.
+
+Dezavantajlari:
+  - Yalnizca anahtar nokta (kose) bulur, tanimlayici (descriptor) uretmez.
+  - Donme (rotation) ve olcek (scale) degisimlerine dayanikli degildir.
+  - Yuksek gurultulu goruntulerde cok fazla yanlis kose tespit edebilir.
+
+
+2. BRIEF (Binary Robust Independent Elementary Features)
+--------------------------------------------------------------------------------
+Turu: Ikili (Binary) Tanimlayici (Descriptor)
+
+Avantajlari:
+  - Oznitelikleri bit dizisi olarak tuttugu icin bellek kullanimi cok dusuktur.
+  - Eslestirme islemi Hamming mesafesi (XOR) ile cok hizli yapilir.
+  - Hesaplama maliyeti SIFT gibi float tabanli yontemlere gore cok azdir.
+
+Dezavantajlari:
+  - Yalnizca tanimlayicidir; tek basina anahtar nokta bulamaz (FAST vb. gerekir).
+  - Donme (rotation) ve olcek (scale) degisimlerine karsi cok hassastir.
+  - Gurultuye karsi on filtreleme (orn. Gaussian blur) gerektirir.
+
+
+3. ORB (Oriented FAST and Rotated BRIEF)
+--------------------------------------------------------------------------------
+Turu: Dedektor + Ikili (Binary) Tanimlayici
+
+Avantajlari:
+  - SIFT'e gore cok daha hizlidir; gercek zamanli (SLAM, robotik, mobil)
+    sistemler icin idealdir.
+  - FAST ve BRIEF'in aksine donme ve kismen olcek degisimine dayaniklidir.
+  - Acik kaynaklidir, lisans/patent kisiti yoktur ve dusuk bellek kullanir.
+
+Dezavantajlari:
+  - Asiri olcek, bakis acisi (perspektif) ve parlaklik degisimlerinde
+    SIFT kadar isabetli sonuc vermez.
+  - Dusuk dokulu veya bulanik goruntulerde eslestirme kalitesi duser.
+
+
+4. HOG (Histogram of Oriented Gradients)
+--------------------------------------------------------------------------------
+Turu: Global / Bolgesel Sekil ve Kenar Tanimlayicisi
+
+Avantajlari:
+  - Nesnelerin kenar ve sekil yapisini cok iyi yakalar (ozellikle yaya ve
+    insan tespitinde standart yontemlerden biridir).
+  - Yerel kontrast normalizasyonu sayesinde aydinlatma degisimlerine ve
+    kucuk geometrik kaymalara dayaniklidir.
+
+Dezavantajlari:
+  - Donme (rotation) ve buyuk olcek degisimlerine karsi duyarlidir (coklu
+    olcek piramidi kullanilmasi gerekir).
+  - Oznitelik vektoru boyutu buyuktur.
+  - Arka plan karmasasindan ve ortulmeden (occlusion) olumsuz etkilenir.
+
+
+5. SIFT (Scale-Invariant Feature Transform)
+--------------------------------------------------------------------------------
+Turu: Dedektor + Float Tanimlayici (128 Boyutlu)
+
+Avantajlari:
+  - Olcek, donme, aydinlatma ve kismi bakis acisi (perspektif) degisimlerine
+    karsi en yuksek dayanikliligi ve dogrulugu sunar.
+  - 128 boyutlu tanimlayicisi son derece ayirt edicidir; kismi ortulmelerde
+    bile basarili eslestirme yapar.
+
+Dezavantajlari:
+  - Hesaplama maliyeti yuksektir (yavastir); gercek zamanli ve gomulu
+    sistemler icin agirdir.
+  - Float vektor kullandigi icin bellek tuketimi ve eslestirme (Oklid
+    mesafesi) maliyeti ikili tanimlayicilara gore yuksektir.
+
+
+6. LBP (Local Binary Patterns)
+--------------------------------------------------------------------------------
+Turu: Yerel Doku (Texture) Tanimlayicisi
+
+Avantajlari:
+  - Hesaplamasi cok basit ve hizlidir.
+  - Monotonik parlaklik (aydinlatma) degisimlerine karsi tamamen dayaniklidir.
+  - Yuz tanima ve yuzey/doku siniflandirmasinda yuksek basari saglar.
+
+Dezavantajlari:
+  - Gurultuye karsi hassastir; tek bir pikseldeki kucuk degisim 8-bitlik
+    LBP kodunu tamamen degistirebilir.
+  - Temel hali donme ve olcek degisimlerine dayanikli degildir.
+  - Sadece yerel mikro-dokuya bakar, global sekil bilgisini yakalayamaz.
+
+
+7. Color Histogram (Renk Histogrami)
+--------------------------------------------------------------------------------
+Turu: Global Renk Tanimlayicisi
+
+Avantajlari:
+  - Hesaplamasi ve karsilastirmasi son derece kolay ve hizlidir.
+  - Goruntunun donmesi, olceklenmesi veya nesnenin konum degistirmesinden
+    (translation) etkilenmez.
+
+Dezavantajlari:
+  - Uzamsal (konum) bilgiyi tamamen kaybeder; ayni renklere sahip bambaska
+    iki goruntu ayni histogrami verebilir.
+  - Isik rengi, golge ve parlaklik degisimlerine karsi cok hassastir.
+  - Nesne sekli ve dokusu hakkinda hicbir bilgi vermez.
+
+================================================================================
+OZET KARSILASTIRMA
+--------------------------------------------------------------------------------
+Yontem          | Hiz        | Olcek/Donme | Kullanim Alani
+----------------|------------|-------------|------------------------------------
+FAST            | Cok Hizli  | Zayif       | Gercek zamanli kose tespiti
+BRIEF           | Cok Hizli  | Zayif       | Hizli ikili eslestirme
+ORB             | Hizli      | Orta-Iyi    | Gercek zamanli SLAM / eslestirme
+HOG             | Orta       | Zayif-Orta  | Insan / nesne tespiti (sekil)
+SIFT            | Yavas      | Cok Iyi     | Yuksek dogruluklu eslestirme
+LBP             | Cok Hizli  | Zayif*      | Doku analizi ve yuz tanima
+Color Histogram | Cok Hizli  | Iyi**       | Genel renk tabanli erisim/arama
+--------------------------------------------------------------------------------
+*  LBP'nin temel hali donmeye duyarlidir; gelismis (rotation-invariant)
+   turleri mevcuttur.
+** Color Histogram donme ve olcekten etkilenmez ancak konum bilgisini tutmaz.
+================================================================================
